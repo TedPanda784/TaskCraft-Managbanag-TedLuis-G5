@@ -57,3 +57,29 @@ class SeedDemoDataTests(TestCase):
 
             with self.assertRaisesMessage(CommandError, "Set all four"):
                 call_command("seed_demo_data")
+
+    @patch.dict(os.environ, demo_environment)
+    def test_seed_updates_existing_demo_passwords_from_environment(self):
+        call_command("seed_demo_data")
+        student_password = "new-student-test-password-938!"
+        admin_password = "new-admin-test-password-938!"
+        os.environ["TASKCRAFT_DEMO_STUDENT_PASSWORD"] = student_password
+        os.environ["TASKCRAFT_DEMO_ADMIN_PASSWORD"] = admin_password
+
+        call_command("seed_demo_data")
+
+        User = get_user_model()
+        student = User.objects.get(username="demo-student")
+        admin = User.objects.get(username="demo-admin")
+        self.assertTrue(student.check_password(student_password))
+        self.assertTrue(admin.check_password(admin_password))
+        self.assertFalse(
+            student.check_password(
+                self.demo_environment["TASKCRAFT_DEMO_STUDENT_PASSWORD"]
+            )
+        )
+        self.assertFalse(
+            admin.check_password(
+                self.demo_environment["TASKCRAFT_DEMO_ADMIN_PASSWORD"]
+            )
+        )

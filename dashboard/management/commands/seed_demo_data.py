@@ -57,13 +57,13 @@ class Command(BaseCommand):
             username=username,
             defaults={"role": role, "email": ""},
         )
-        if created:
-            user.set_password(password)
-            user.save(update_fields=("password",))
-        elif user.role != role:
+        if user.role != role:
             raise CommandError(
                 f"Existing account {username!r} does not have the required {role} role."
             )
+        if created or not user.check_password(password):
+            user.set_password(password)
+            user.save(update_fields=("password",))
         return user
 
     @staticmethod

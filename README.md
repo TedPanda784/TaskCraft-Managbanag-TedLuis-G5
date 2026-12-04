@@ -5,6 +5,11 @@ indie game developers and students building solo or small game projects. It
 organizes work around game-development logic rather than general-purpose task
 management.
 
+## Links
+
+- Deployment: **Not deployed yet**
+- GitHub: https://github.com/TedPanda784/TaskCraft-Managbanag-TedLuis-G5
+
 ## Features
 
 - Private developer accounts with registration, login, logout, and profiles.
@@ -35,8 +40,7 @@ table is populated with the four built-in tracks by a data migration.
 2. Copy `.env.example` to `.env`. Set a private Django secret key and your
    PostgreSQL connection values. For Supabase, use the direct or session pooler
    connection details from the Supabase dashboard and set `DB_SSLMODE=require`.
-   `DJANGO_DEBUG` defaults to `False`; enable it only for local development.
-   Never commit `.env`.
+   Set `DJANGO_DEBUG=True` for local development. Never commit `.env`.
 
 3. Apply migrations and create an account:
 
@@ -64,6 +68,61 @@ python manage.py test
 Tests use an isolated in-memory SQLite database by default and do not touch the
 configured PostgreSQL service. To explicitly run tests against PostgreSQL, set
 `USE_SQLITE_FOR_TESTS=False` in the environment.
+
+## Production deployment (Render + Supabase)
+
+The production service must use PostgreSQL; do not use the local SQLite database.
+The current deployment is pending provisioning and will be linked here after
+the public HTTPS site is verified.
+
+1. Create a Supabase project and copy its PostgreSQL connection URI. Use the
+   session pooler or direct connection (not the transaction pooler) if available.
+2. In Render, create a **Web Service** from this public repository and select
+   the `main` branch. Set the build command to:
+
+   ```text
+   pip install -r requirements.txt && python manage.py collectstatic --no-input
+   ```
+
+   Set the start command to:
+
+   ```text
+   python manage.py migrate --no-input && python manage.py seed_demo_data && gunicorn campusconnect.wsgi:application --bind 0.0.0.0:$PORT
+   ```
+
+3. Configure these environment variables in Render. Generate a unique,
+   private `DJANGO_SECRET_KEY`; enter passwords only in the hosting dashboard:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DJANGO_DEBUG` | `False` |
+   | `DJANGO_SECRET_KEY` | Generated private secret |
+   | `DJANGO_SECURE_SSL_REDIRECT` | `True` |
+   | `DJANGO_ALLOWED_HOSTS` | Render hostname (e.g. `taskcraft.onrender.com`) |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://` followed by the Render hostname |
+   | `DATABASE_URL` | Supabase PostgreSQL connection URI |
+   | `TASKCRAFT_DEMO_STUDENT_USERNAME` | Test student username |
+   | `TASKCRAFT_DEMO_STUDENT_PASSWORD` | Unique test-only password |
+   | `TASKCRAFT_DEMO_ADMIN_USERNAME` | Test admin-role username |
+   | `TASKCRAFT_DEMO_ADMIN_PASSWORD` | Unique test-only password |
+
+   Render automatically supplies its service hostname; the app adds it to
+   `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. Add any custom domain to both
+   variables as well. The startup command applies database migrations; static
+   assets are collected during the build and served with WhiteNoise over HTTPS.
+4. Open the Render service URL, register or use the seeded role accounts, and
+   verify login, project/task/bug flows, static assets, and an invalid URL. Keep
+   the Render service and Supabase project active until grading is complete.
+
+### Test accounts
+
+The startup seed command creates a student and an admin-role account plus demo
+project/sprint/bug data. It requires the four `TASKCRAFT_DEMO_*` environment
+variables above. The seed credentials are test-only and must be documented
+here after setting them in the hosting dashboard:
+
+- Student: **pending deployment** (password: test-only; set in Render)
+- Admin role: **pending deployment** (password: test-only; set in Render)
 
 ## Data ownership and bug logging
 

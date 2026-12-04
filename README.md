@@ -7,7 +7,7 @@ management.
 
 ## Links
 
-- Deployment: **Not deployed yet**
+- Deployment: https://taskcraft-managbanag-tedluis-g5.onrender.com
 - GitHub: https://github.com/TedPanda784/TaskCraft-Managbanag-TedLuis-G5
 
 ## Features
@@ -71,9 +71,8 @@ configured PostgreSQL service. To explicitly run tests against PostgreSQL, set
 
 ## Production deployment (Render + Supabase)
 
-The production service must use PostgreSQL; do not use the local SQLite database.
-The current deployment is pending provisioning and will be linked here after
-the public HTTPS site is verified.
+The production service uses hosted PostgreSQL; do not use the local SQLite
+database for deployment.
 
 1. Create a Supabase project and copy its PostgreSQL connection URI. Use the
    session pooler or direct connection (not the transaction pooler) if available.
@@ -118,11 +117,13 @@ the public HTTPS site is verified.
 
 The startup seed command creates a student and an admin-role account plus demo
 project/sprint/bug data. It requires the four `TASKCRAFT_DEMO_*` environment
-variables above. The seed credentials are test-only and must be documented
-here after setting them in the hosting dashboard:
+variables above. Existing demo-account passwords are synchronized from those
+environment variables at startup, so changing them in Render and redeploying
+rotates the corresponding passwords. The seed credentials are test-only and
+must not be reused for any personal account:
 
-- Student: **pending deployment** (password: test-only; set in Render)
-- Admin role: **pending deployment** (password: test-only; set in Render)
+- Student: username `student`; password `123student`
+- Admin role: username `admin`; password `superadmin`
 
 ## Data ownership and bug logging
 
